@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playfair Cipher | Information Security Project</title>
+<style>
+:root{--bg:#07111f;--panel:#101f33;--panel2:#142740;--text:#eaf2ff;--muted:#9fb2ca;--accent:#52b6ff;--line:#29415f;--good:#65d6a6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17375b 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.6 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:58px 20px 42px;text-align:center;border-bottom:1px solid var(--line)}.eyebrow{color:var(--accent);letter-spacing:3px;font-weight:700;font-size:.78rem}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.08;margin:12px 0}.sub{color:var(--muted);max-width:720px;margin:auto}
+.wrap{max-width:1080px;margin:auto;padding:28px 18px}.nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}.nav a{color:var(--text);text-decoration:none;border:1px solid var(--line);padding:8px 13px;border-radius:999px;font-size:.9rem}.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}.card{background:linear-gradient(145deg,var(--panel),#0d1a2b);border:1px solid var(--line);border-radius:16px;padding:21px;margin:14px 0}.card h2,.card h3{margin-top:0}.muted{color:var(--muted)}.tag{display:inline-block;color:var(--good);border:1px solid #28644e;border-radius:999px;padding:3px 10px;font-size:.78rem}
+label{display:block;font-weight:650;margin:12px 0 6px}input,textarea{width:100%;background:#081626;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:12px;font:inherit}textarea{min-height:90px;resize:vertical}button{background:var(--accent);border:0;border-radius:9px;padding:11px 17px;color:#061323;font-weight:800;cursor:pointer;margin:12px 8px 0 0}button.secondary{background:#223a56;color:var(--text);border:1px solid var(--line)}.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#081626;border:1px solid var(--line);border-radius:9px;padding:13px;min-height:45px;margin-top:12px}
+.matrix{display:grid;grid-template-columns:repeat(5, minmax(35px,52px));gap:6px;justify-content:center;margin:16px 0}.cell{background:#183653;border:1px solid #315779;border-radius:7px;text-align:center;padding:8px;font-weight:800}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{color:var(--accent)}
+footer{text-align:center;color:var(--muted);padding:35px 15px;border-top:1px solid var(--line);margin-top:35px}a{color:var(--accent)}.small{font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">UNIVERSITY OF GUJRAT · INFORMATION SECURITY</div>
+<h1>PLAYFAIR CIPHER</h1>
+<p class="sub">An interactive educational project exploring classical digraph substitution, encryption, decryption, security limitations and cryptanalysis.</p>
+<div class="nav">
+<a href="#tool">Cipher Tool</a><a href="#algorithm">Algorithm</a><a href="#security">Security Analysis</a><a href="#applications">Applications</a><a href="#team">Project Team</a>
+</div>
+<span class="tag">Interactive Demonstration</span>
+</header>
+<main class="wrap">
+<section class="card" id="tool">
+<h2>01 · Interactive Encryption & Decryption</h2>
+<p class="muted">Enter an alphabetic message and a keyword. This implementation combines I and J in the standard 5×5 matrix.</p>
+<label for="key">Keyword</label><input id="key" value="MONARCHY" maxlength="40" placeholder="Enter a keyword">
+<label for="message">Message</label><textarea id="message" placeholder="Example: INSTRUMENTS">INSTRUMENTS</textarea>
+<button onclick="run('encrypt')">Encrypt</button><button class="secondary" onclick="run('decrypt')">Decrypt</button><button class="secondary" onclick="makeMatrix()">Generate Matrix</button>
+<div class="muted small" id="status" aria-live="polite"></div>
+<div class="matrix" id="matrix"></div>
+<label>Result</label><div class="output" id="result" aria-live="polite">Your result will appear here.</div>
+<p class="muted small">Note: Encryption prepares pairs by inserting X between repeated letters and padding a final single letter with X. Decryption displays the raw recovered text; remove padding X characters where appropriate.</p>
+</section>
+<section class="grid">
+<div class="card"><h3>What is Playfair?</h3><p>Playfair is a classical symmetric encryption technique that encrypts pairs of letters (digraphs) instead of individual letters. It uses a keyword-generated 5×5 alphabet square.</p></div>
+<div class="card"><h3>Historical context</h3><p>The method is associated with Charles Wheatstone and was promoted by Lord Playfair in the 19th century. It was historically used for manual message encryption.</p></div>
+<div class="card"><h3>Core idea</h3><p>Each pair is transformed using its positions in the key square: same row, same column, or rectangle rule.</p></div>
+</section>
+<section class="card" id="algorithm">
+<h2>02 · How the Algorithm Works</h2>
+<ol>
+<li>Choose a keyword and remove repeated letters.</li>
+<li>Write the keyword into a 5×5 grid, followed by unused alphabet letters.</li>
+<li>Combine I and J so that 25 cells can represent the alphabet.</li>
+<li>Split plaintext into pairs. Insert X between identical letters in a pair; pad a final unpaired letter with X.</li>
+<li>Apply the relevant rule to each pair.</li>
+</ol>
+<table><thead><tr><th>Rule</th><th>Encryption</th><th>Decryption</th></tr></thead><tbody>
+<tr><td>Same row</td><td>Replace each letter with the letter to its right, wrapping around.</td><td>Replace each letter with the letter to its left, wrapping around.</td></tr>
+<tr><td>Same column</td><td>Replace each letter with the letter below, wrapping around.</td><td>Replace each letter with the letter above, wrapping around.</td></tr>
+<tr><td>Rectangle</td><td>Keep each letter's row and take the other letter's column.</td><td>Use the same rectangle swap rule.</td></tr>
+</tbody></table>
+</section>
+<section class="card" id="security">
+<h2>03 · Limitations, Attacks & Countermeasures</h2>
+<div class="grid">
+<div><h3>Limitations</h3><ul><li>Small 25-letter alphabet and fixed digraph rules.</li><li>Preserves some language patterns and repeated structure.</li><li>Not suitable for protecting modern sensitive data.</li><li>Key management and manual processing can cause errors.</li></ul></div>
+<div><h3>Common attacks</h3><ul><li><b>Frequency analysis:</b> studies common digraph patterns in the ciphertext.</li><li><b>Known-plaintext attack:</b> compares known message fragments with their encrypted forms.</li><li><b>Brute force:</b> tests candidate keys or key squares when the search space is constrained.</li><li><b>Crib-based analysis:</b> uses likely words or phrases to test possible decryptions.</li></ul></div>
+<div><h3>Countermeasures & reality</h3><ul><li>For historical study, use longer and less predictable keys and avoid repeated key choices.</li><li>These steps do not make Playfair secure by modern standards.</li><li>For real systems, use vetted modern authenticated encryption such as AES-GCM or ChaCha20-Poly1305 through trusted libraries.</li><li>Never design a new security system around a classical cipher.</li></ul></div>
+</div>
+</section>
+<section class="card" id="applications">
+<h2>04 · Real-Life Applications</h2>
+<p>Playfair is mainly important today in cryptography education, historical research, puzzle design and demonstrations of classical cryptanalysis. It has historical military use, but it is obsolete and should not be used to protect current communications, accounts or files.</p>
+</section>
+<section class="card">
+<h2>05 · Viva Preparation</h2>
+<details><summary><b>Why is Playfair called a digraph cipher?</b></summary><p>Because it encrypts two letters at a time rather than encrypting each letter independently.</p></details>
+<details><summary><b>Why are I and J combined?</b></summary><p>A 5×5 grid has 25 cells, while the English alphabet has 26 letters. Combining I and J fits the alphabet into the grid.</p></details>
+<details><summary><b>What happens if both letters in a pair are the same?</b></summary><p>A filler letter, commonly X, is inserted between them before pairing.</p></details>
+<details><summary><b>Is Playfair secure today?</b></summary><p>No. It is vulnerable to cryptanalysis and is not appropriate for modern confidential information.</p></details>
+<details><summary><b>What is the rectangle rule?</b></summary><p>For letters in different rows and columns, each encrypted letter takes the column of the other letter while staying in its own row.</p></details>
+<details><summary><b>What is the difference between encryption and decryption?</b></summary><p>Encryption converts plaintext into ciphertext using a key; decryption reverses the process using the same key square.</p></details>
+</section>
+<section class="card" id="team">
+<h2>06 · Project Information</h2>
+<p><b>Submitted to:</b> Miss Aneeza</p>
+<p><b>Course:</b> Information Security</p>
+<p><b>University:</b> University of Gujrat</p>
+<table><thead><tr><th>Student Name</th><th>Roll Number</th></tr></thead><tbody>
+<tr><td>M. Hanzla Gill</td><td>25011598-121</td></tr>
+<tr><td>Zainab Fareeda</td><td>105</td></tr>
+<tr><td>Noor Cheema</td><td>092</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer>PLAYFAIR CIPHER · INFORMATION SECURITY PROJECT<br><span class="small">Built as an educational demonstration. Not for real-world security.</span></footer>
+<script>
+const alphabet="ABCDEFGHIKLMNOPQRSTUVWXYZ";
+function clean(s){return (s.toUpperCase().replace(/J/g,"I").match(/[A-Z]/g)||[]).join("")}
+function build(key){
+ let k=clean(key), seen="", all=k+alphabet;
+ for(const c of all) if(!seen.includes(c)) seen+=c;
+ return Array.from({length:5},(_,r)=>seen.slice(r*5,r*5+5).split(""));
+}
+function locate(m,c){for(let r=0;r<5;r++)for(let col=0;col<5;col++)if(m[r][col]===c)return [r,col];return [0,0]}
+function pairs(s,dec){
+ if(dec){let a=[];for(let i=0;i<s.length;i+=2)a.push(s.slice(i,i+2));return a.filter(p=>p.length===2)}
+ let out="";for(let i=0;i<s.length;i++){out+=s[i];if(i+1<s.length&&s[i]===s[i+1])out+="X"}
+ if(out.length%2)out+="X";
+ let a=[];for(let i=0;i<out.length;i+=2)a.push(out.slice(i,i+2));return a;
+}
+function transform(pair,m,dec){
+ let [a,b]=pair, [r1,c1]=locate(m,a),[r2,c2]=locate(m,b),step=dec?-1:1;
+ if(r1===r2)return m[r1][(c1+step+5)%5]+m[r2][(c2+step+5)%5];
+ if(c1===c2)return m[(r1+step+5)%5][c1]+m[(r2+step+5)%5][c2];
+ return m[r1][c2]+m[r2][c1];
+}
+function makeMatrix(){
+ const key=document.getElementById("key").value||"KEY";
+ const m=build(key);document.getElementById("matrix").innerHTML=m.flat().map(x=>`<div class="cell">${x}</div>`).join("");
+ document.getElementById("status").textContent="I and J share one cell. Current key square generated.";
+ return m;
+}
+function run(mode){
+ const m=makeMatrix(),s=clean(document.getElementById("message").value);
+ if(!s){document.getElementById("result").textContent="Please enter alphabetic text.";return}
+ if(mode==="decrypt"&&s.length%2){document.getElementById("result").textContent="Ciphertext must contain an even number of letters.";return}
+ const out=pairs(s,mode==="decrypt").map(p=>transform(p,m,mode==="decrypt")).join("");
+ document.getElementById("result").textContent=out;
+ document.getElementById("status").textContent=mode==="encrypt"?"Encryption complete.":"Decryption complete.";
+}
+makeMatrix();
+</script>
+</body></html>
